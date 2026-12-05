@@ -27,7 +27,11 @@ Item {
     }
 
     readonly property var store: shop.store
-    readonly property real eye: store.eyeHeight
+    // Eye height: 1.62 m, about 0.95 m crouching (hold Ctrl) to read the
+    // bottom shelves.
+    readonly property real eye: store.eyeHeight - 67 * crouchAmount
+    property real crouchAmount: player.crouch ? 1 : 0
+    Behavior on crouchAmount { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
 
     // ---------------------------------------------------------------- baked lighting
     // Pre-computed ray-traced bounce light for the room (see LightBaker).
@@ -60,6 +64,7 @@ Item {
         property bool turnLeft: false
         property bool turnRight: false
         property bool run: false
+        property bool crouch: false
         readonly property bool moving: forward || back || left || right
     }
 
@@ -343,7 +348,7 @@ Item {
                 if (f !== 0 || s !== 0) {
                     const len = Math.sqrt(f * f + s * s)
                     f /= len; s /= len
-                    const speed = (player.run ? 850 : 420) * dt
+                    const speed = (player.run ? 850 : 420) * (player.crouch ? 0.5 : 1) * dt
                     const y = player.yaw * Math.PI / 180
                     const nx = player.x + (-Math.sin(y) * f + Math.cos(y) * s) * speed
                     const nz = player.z + (-Math.cos(y) * f - Math.sin(y) * s) * speed
@@ -354,7 +359,7 @@ Item {
                         chime.play() // the bell over the door
                     player.x = p.x
                     player.z = p.z
-                    player.bob += dt * (player.run ? 13 : 9)
+                    player.bob += dt * (player.run && !player.crouch ? 13 : 9)
                 }
             }
             const eyePos = Qt.vector3d(player.x, root.eye, player.z)
@@ -925,6 +930,7 @@ Item {
             case Qt.Key_Left: case Qt.Key_Q: player.turnLeft = down; return true
             case Qt.Key_Right: player.turnRight = down; return true
             case Qt.Key_Shift: player.run = down; return true
+            case Qt.Key_Control: player.crouch = down; return true
             }
             return false
         }
@@ -989,10 +995,21 @@ Item {
     onUiOpenChanged: {
         if (uiOpen) {
             player.forward = player.back = player.left = player.right = false
-            player.turnLeft = player.turnRight = player.run = false
+            player.turnLeft = player.turnRight = player.run = player.crouch = false
             release()
         } else {
             capture() // back to looking around after a popup closes
+        }
+    }
+    // Keys let go while another window had focus never arrive: stop walking
+    // (and stand up) when Cinefy loses focus.
+    Connections {
+        target: Qt.application
+        function onStateChanged() {
+            if (Qt.application.state !== Qt.ApplicationActive) {
+                player.forward = player.back = player.left = player.right = false
+                player.turnLeft = player.turnRight = player.run = player.crouch = false
+            }
         }
     }
 
@@ -1191,7 +1208,7 @@ Item {
         width: Math.min(implicitWidth, parent.width - 80)
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
-        text: "WASD walk  ·  mouse look  ·  click a tape  ·  J diary  ·  M map  ·  C card  ·  ask Dale for a film  ·  Alt pointer  ·  Esc menu"
+        text: "WASD walk  ·  Ctrl crouch  ·  mouse look  ·  click a tape  ·  J diary  ·  M map  ·  C card  ·  ask Dale for a film  ·  Alt pointer  ·  Esc menu"
         color: "white"
         style: Text.Outline
         styleColor: "#000000"

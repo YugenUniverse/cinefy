@@ -314,6 +314,7 @@ Popup {
             model: [
                 ["W A S D  /  ↑ ↓", "Walk"],
                 ["Shift", "Run"],
+                ["Hold Ctrl", "Crouch (read the bottom shelves)"],
                 ["← →  /  Q", "Turn"],
                 ["Mouse", "Look around"],
                 ["Click  /  E", "Pick up a tape, tune the radio, talk to the clerk"],

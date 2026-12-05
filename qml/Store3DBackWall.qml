@@ -7,7 +7,9 @@ Node {
     id: back
     readonly property var store: shop.store
     readonly property real wallZ: store.backZ + 1
-    readonly property real side: store.halfWidth
+    // Where the door, the arcade and the popcorn machine stand (StoreLayout
+    // keeps them clear of each other, and of you, however narrow the shop).
+    readonly property var spots: store.backWall
 
     component Box: Model {
         property color color: "#333333"
@@ -31,7 +33,7 @@ Node {
             id: cab
             required property var modelData
             required property int index
-            position: Qt.vector3d(back.side * 0.3 + (index - 1) * 105, 0, back.wallZ + 42)
+            position: Qt.vector3d(back.spots.arcade + (index - 1) * 105, 0, back.wallZ + 42)
             eulerRotation.y: (index - 1) * -7
             Box { // body
                 color: "#18181c"
@@ -159,18 +161,24 @@ Node {
 
     // ------------------------------------------------ popcorn machine
     Node {
-        position: Qt.vector3d(back.side * 0.68, 0, back.wallZ + 42)
+        position: Qt.vector3d(back.spots.popcorn, 0, back.wallZ + 42)
         Box { // red cart
             color: "#c0201a"
             rough: 0.4
             position: Qt.vector3d(0, 45, 0)
             scale: Qt.vector3d(0.7, 0.9, 0.6)
         }
-        Box { // glass case
-            color: "#fff3c4"
-            rough: 0.05
+        Model { // glass case: see-through, so the popcorn shows
+            source: "#Cube"
+            castsShadows: false
             position: Qt.vector3d(0, 120, 0)
             scale: Qt.vector3d(0.6, 0.6, 0.5)
+            materials: PrincipledMaterial {
+                baseColor: Qt.rgba(1, 0.96, 0.82, 0.22)
+                alphaMode: PrincipledMaterial.Blend
+                roughness: 0.05
+                specularAmount: 1
+            }
         }
         Model { // popcorn heap, glowing warm under the heat lamp
             source: "#Sphere"
@@ -225,6 +233,7 @@ Node {
         readonly property real x1: store.wallRack.x1 || 0
         readonly property real len: x1 - x0
         id: rack
+        visible: len > 0 // no room for it in a narrow shop
         position: Qt.vector3d((x0 + x1) / 2, 0, back.wallZ)
         Box { color: "#cfcabd"; rough: 0.8; position: Qt.vector3d(0, 104, 4); scale: Qt.vector3d(rack.len / 100, 1.98, 0.04) } // back board
         Repeater3D {
@@ -285,7 +294,7 @@ Node {
 
     // ------------------------------------------------ staff door and the returns trolley
     Node {
-        position: Qt.vector3d(-back.side * 0.6, 0, back.wallZ)
+        position: Qt.vector3d(back.spots.door, 0, back.wallZ)
         Box { // frame
             color: "#3a3d45"
             position: Qt.vector3d(0, 108, 2)

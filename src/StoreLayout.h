@@ -36,6 +36,7 @@ class StoreLayout : public QObject
     Q_PROPERTY(QVector3D returnBin READ returnBin NOTIFY changed)
     Q_PROPERTY(QVector3D dropBox READ dropBox NOTIFY changed)
     Q_PROPERTY(QVariantMap wallRack READ wallRack NOTIFY changed) // {x0, x1, z}
+    Q_PROPERTY(QVariantMap backWall READ backWall NOTIFY changed) // {door, arcade, popcorn}: x of each
     Q_PROPERTY(QVariantList wallRacks READ wallRacks NOTIFY changed) // side-wall racks
     Q_PROPERTY(QVariantList cars READ cars NOTIFY changed)
     Q_PROPERTY(QVector3D entrance READ entrance NOTIFY changed)
@@ -106,6 +107,7 @@ public:
     QVector3D returnBin() const { return m_returnBin; }
     // the blue tape-return box out on the pavement
     QVariantMap wallRack() const { return m_wallRack; }
+    QVariantMap backWall() const;
     QVariantList wallRacks() const;
     QVariantList cars() const { return m_cars; }
     QVector3D dropBox() const { return QVector3D(DoorHalf + 300, 0, m_frontZ + 130); }
@@ -173,5 +175,6 @@ private:
     int m_rows = 1;
     float m_halfWidth = 600, m_frontZ = 1000, m_backZ = -1000, m_streetHalf = 4000;
     QVector3D m_counter, m_candyRack, m_returnBin, m_entrance;
+    float m_doorX = 0, m_arcadeX = 0, m_popcornX = 0; // along the back wall
     int m_revision = 0;
 };

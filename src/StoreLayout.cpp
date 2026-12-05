@@ -292,12 +292,17 @@ void StoreLayout::setAisles(const QList<AisleModel *> &aisles, const QSet<int> &
     // The wall rack along the back: your latest watches, several copies of
     // each side by side, cover out, like a real wall of new releases.
     {
-        const float x0 = -m_halfWidth * 0.6f + 230, x1 = m_halfWidth * 0.3f - 230;
+        // Between the trolley and the arcade; left out if there's no room
+        // for at least a short rack (a narrow shop).
+        float x0 = m_doorX + 230, x1 = m_arcadeX - 230;
+        if (x1 - x0 < 4 * Pitch)
+            x0 = x1 = 0;
         const float z = m_backZ + 24;
         m_wallRack = {{QStringLiteral("x0"), x0}, {QStringLiteral("x1"), x1}, {QStringLiteral("z"), m_backZ}};
-        m_obstacles << QRectF(x0 - 10, m_backZ, x1 - x0 + 20, 48);
+        if (x1 > x0)
+            m_obstacles << QRectF(x0 - 10, m_backZ, x1 - x0 + 20, 48);
         const int perShelf = std::max(1, int((x1 - x0) / Pitch));
-        const int places = perShelf * Shelves;
+        const int places = x1 > x0 ? perShelf * Shelves : 0;
         const QList<int> films = recent; // one copy each, newest first
         if (!films.isEmpty()) {
             const int copies = 1;
@@ -351,11 +356,18 @@ void StoreLayout::buildFrontOfStore()
     m_counter = QVector3D(m_halfWidth - 170, 0, m_frontZ - 420);
     m_obstacles << QRectF(m_counter.x() - 55, m_counter.z() - 170, 110, 340);
     m_obstacles << QRectF(m_counter.x() + 70, m_counter.z() + 5, 50, 50); // the clerk
-    // At the back (see Store3DBackWall.qml): the arcade cabinets, the popcorn
-    // machine and the returns trolley.
-    m_obstacles << QRectF(m_halfWidth * 0.3f - 170, m_backZ, 340, 95);
-    m_obstacles << QRectF(m_halfWidth * 0.68f - 45, m_backZ, 90, 85);
-    m_obstacles << QRectF(-m_halfWidth * 0.6f + 110 - 50, m_backZ + 71 - 35, 100, 70);
+    // At the back (see Store3DBackWall.qml), left to right: the staff door
+    // with the returns trolley beside it, the new releases rack, the arcade
+    // cabinets (about 3 m across) and the popcorn machine. Spread out in a wide
+    // shop; in a narrow one the popcorn machine moves to the corner and the
+    // arcade up against it, so they never overlap.
+    const bool narrow = m_halfWidth < 560;
+    m_doorX = -m_halfWidth * 0.6f;
+    m_popcornX = narrow ? m_halfWidth - 75 : m_halfWidth * 0.68f;
+    m_arcadeX = std::min(m_halfWidth * 0.3f, m_popcornX - 210);
+    m_obstacles << QRectF(m_arcadeX - 170, m_backZ, 340, 95);
+    m_obstacles << QRectF(m_popcornX - 45, m_backZ, 90, 85);
+    m_obstacles << QRectF(m_doorX + 110 - 50, m_backZ + 71 - 35, 100, 70);
     m_candyRack = QVector3D(m_halfWidth - 170, 0, m_frontZ - 720);
     m_obstacles << QRectF(m_candyRack.x() - 40, m_candyRack.z() - 30, 80, 60);
     m_returnBin = QVector3D(); // (no returns bin any more: the tapes are on the counter)
@@ -381,6 +393,12 @@ QVariantList StoreLayout::gondolas() const
                            {QStringLiteral("length"), unitLength(u)}};
     }
     return out;
+}
+
+QVariantMap StoreLayout::backWall() const
+{
+    return {{QStringLiteral("door"), m_doorX}, {QStringLiteral("arcade"), m_arcadeX},
+            {QStringLiteral("popcorn"), m_popcornX}};
 }
 
 QVariantList StoreLayout::wallRacks() const

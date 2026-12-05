@@ -881,21 +881,27 @@ Node {
             scale: Qt.vector3d(0.7, 1.4, 0.45)
             materials: PrincipledMaterial { baseColor: "#cfcabd"; roughness: 0.7 }
         }
-        Model { // the sweets: one instanced draw, coloured per packet
-            source: "#Cube"
-            castsShadows: false
-            instancing: ListInstancing {
-                entries: {
-                    const colours = ["#e6332a", "#e3be2a", "#2f5fd0", "#ff3d9a", "#39b54a", "#f08a24"]
-                    const out = []
-                    for (let i = 0; i < 24; ++i)
-                        out.push({ p: Qt.vector3d(-26 + (i % 6) * 10.5, 30 + Math.floor(i / 6) * 30, 24),
-                                   s: Qt.vector3d(0.08, 0.12, 0.04), c: colours[(i * 5) % 6] })
-                    return out
-                }
+    }
+    // The sweets: one instanced draw, coloured per packet. Placed in shop
+    // coordinates, not inside the rack's node: Qt 6.12's frustum culling
+    // works out an instanced model's bounds as if its parent sat at the
+    // origin, so they vanished whenever the middle of the shop was out of view.
+    Model {
+        visible: !interior.off("candy")
+        source: "#Cube"
+        castsShadows: false
+        instancing: ListInstancing {
+            entries: {
+                const colours = ["#e6332a", "#e3be2a", "#2f5fd0", "#ff3d9a", "#39b54a", "#f08a24"]
+                const at = store.candyRack
+                const out = []
+                for (let i = 0; i < 24; ++i)
+                    out.push({ p: Qt.vector3d(at.x - 26 + (i % 6) * 10.5, 30 + Math.floor(i / 6) * 30, at.z + 24),
+                               s: Qt.vector3d(0.08, 0.12, 0.04), c: colours[(i * 5) % 6] })
+                return out
             }
-            materials: PrincipledMaterial { baseColor: "white"; roughness: 0.4 }
         }
+        materials: PrincipledMaterial { baseColor: "white"; roughness: 0.4 }
     }
 
     // Banners hanging from the ceiling.

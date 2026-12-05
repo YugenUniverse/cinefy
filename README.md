@@ -28,7 +28,7 @@ the shelves, Cinefy goes back to live lighting until you bake again.
 If a tape has the wrong cover, open it and press WRONG COVER? to pick the right film; your
 choice is remembered.
 
-Controls: WASD or arrows to walk, Shift to run, move the mouse to look (hold Alt to get
+Controls: WASD or arrows to walk, Shift to run, hold Ctrl to crouch, move the mouse to look (hold Alt to get
 the pointer back for the buttons), click or E to pick up a tape, M for the store map (click an aisle to walk there), F to ask the clerk (search,
 then walk to the tape). The bottom bar has Liked, Diary, Watchlist, Map, Membership card,
 Outside, Eject and Exit. Ctrl+Q quits.
